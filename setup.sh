@@ -568,6 +568,7 @@ setup_applications() {
 }
 
 setup_unattended_upgrades() {
+  systemctl unmask unattended-upgrades.service
   systemctl enable --now unattended-upgrades
   cat > /etc/apt/apt.conf.d/50unattended-upgrades << EOF
 APT::Periodic::Update-Package-Lists "1";
