@@ -717,6 +717,7 @@ install_deps() {
     apparmor-profiles \
     apparmor-utils \
     openssh-server \
+    bash-completion \
     libpwquality-common \
     python3-systemd \
     iproute2 \
