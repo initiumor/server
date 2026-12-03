@@ -727,6 +727,7 @@ disable_cloudinit() {
 
 install_deps() {
   log 'Installing dependencies'
+  echo 'APT::Sandbox::Seccomp "false";' | tee /etc/apt/apt.conf.d/99disable-seccomp
   apt-get update -yqq
   DEBIAN_FRONTEND="noninteractive" apt-get upgrade -yqq
   install apt-transport-https \
