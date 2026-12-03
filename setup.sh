@@ -525,34 +525,49 @@ setup_apparmor() {
     rm -f /etc/apparmor.d/usr.bin.thunderbird
   fi
 
-  request $apparmor_bin | tee -a /tmp/apparmor.d_amd64.deb >/dev/null
-  dpkg -i /tmp/apparmor.d_amd64.deb
+  if [ "$(debian_version)" = "13" ]; then
+    curl -o - https://pkg.pujol.io/debian/gpgkey \
+      | gpg --dearmor \
+      | sudo tee /usr/share/keyrings/roddhjav.gpg >/dev/null
+    cat <<-EOF | sudo tee /etc/apt/sources.list.d/roddhjav.sources
+Types: deb
+URIs: https://pkg.pujol.io/debian/repo
+Suites: $(. /etc/os-release && echo "$VERSION_CODENAME")
+Components: main
+Signed-By: /usr/share/keyrings/roddhjav.gpg
+EOF
+    apt-get update -yqq
+    install apparmor.d
+  else
+    request $apparmor_bin | tee -a /tmp/apparmor.d_amd64.deb >/dev/null
+    dpkg -i /tmp/apparmor.d_amd64.deb
 
-  aa-enforce agetty \
-    apt \
-    auditd \
-    cron \
-    dbus-daemon \
-    fail2ban-client \
-    fail2ban-server \
-    haveged \
-    hostname \
-    id \
-    ip \
-    lsblk \
-    ps \
-    rsyslogd \
-    ssh \
-    sshd \
-    sudo \
-    sysctl \
-    systemd-journald \
-    systemd-modules-load \
-    systemd-sysctl \
-    systemd-shutdown \
-    w \
-    who \
-    whoami
+    aa-enforce agetty \
+      apt \
+      auditd \
+      cron \
+      dbus-daemon \
+      fail2ban-client \
+      fail2ban-server \
+      haveged \
+      hostname \
+      id \
+      ip \
+      lsblk \
+      ps \
+      rsyslogd \
+      ssh \
+      sshd \
+      sudo \
+      sysctl \
+      systemd-journald \
+      systemd-modules-load \
+      systemd-sysctl \
+      systemd-shutdown \
+      w \
+      who \
+      whoami
+  fi
 }
 
 setup_applications() {
@@ -656,6 +671,9 @@ debian_version() {
   12*)
     echo 12
     ;;
+  13*)
+    echo 13
+    ;;
   esac
 }
 
@@ -723,6 +741,7 @@ install_deps() {
     iproute2 \
     rkhunter \
     fail2ban \
+    gnupg \
     sudo \
     acl \
     ufw \
