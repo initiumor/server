@@ -91,6 +91,15 @@ IgnoreRhosts yes
 AllowUsers $user
 EOF
 
+  cat <<EOF >/etc/ssh/sshd_config.d/post-quantum.conf
+# Enable post-quantum key exchange algorithms
+KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org
+EOF
+  cat <<EOF >/etc/ssh/ssh_config.d/post-quantum.conf
+Host *
+    KexAlgorithms ^mlkem768x25519-sha256
+EOF
+
   # Refs to https://www.ssh-audit.com/hardening_guides.html
   # Re-generate the RSA and ED25519 keys
   rm -f /etc/ssh/ssh_host_*
